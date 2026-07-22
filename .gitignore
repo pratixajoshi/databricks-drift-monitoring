@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.installed.cfg
+lib/
+lib64/
+parts/
+var/
+sdist/
+wheels/
+
+# Virtual environments — create with: python3 -m venv .venv
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Test output
+tests/output/
+tests/.duckdb/
+*.duckdb
+*.db
+
+# Dataset files — do NOT commit raw data
+data/
+*.csv
+*.parquet
+*.json.gz
+
+# Credentials and secrets — never commit these
+.env
+.env.*
+databricks.yml.local
+*_token*
+*_secret*
+*.pem
+*.key
+
+# Databricks auto-generated
+.databricks/
+bundle.lock
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# macOS
+.DS_Store

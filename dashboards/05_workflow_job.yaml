@@ -1,0 +1,63 @@
+# Databricks Asset Bundle (DAB) job definition
+# Deploy with: databricks bundle deploy && databricks bundle run fraud_drift_monitoring
+#
+# Schedule: runs daily at 6:30am ET
+# Flow:
+#   Task 1 — trigger Lakehouse Monitoring refresh + check alert thresholds (team notebook)
+#   Task 2 — run SQL alert queries and send notifications if thresholds breached
+#
+# NOTE: A separate "daily_scoring" step (writing predictions to the inference table)
+# is owned and scheduled by the data science team's own production scoring pipeline.
+# This job assumes new rows have already landed in the inference table before 6:30am.
+
+resources:
+  jobs:
+    fraud_drift_monitoring:
+      name: "Fraud Model — Daily Drift Monitoring"
+
+      schedule:
+        quartz_cron_expression: "0 30 6 * * ?"
+        timezone_id: "America/New_York"
+        pause_status: UNPAUSED
+
+      email_notifications:
+        on_failure:
+          - ml-ops@irs.gov
+        on_success: []
+
+      tasks:
+        # ── Task 1: Trigger Lakehouse Monitoring refresh + check thresholds ──────
+        - task_key: refresh_and_check
+          description: "Trigger monitoring refresh, then check PSI and performance thresholds"
+          notebook_task:
+            notebook_path: /teams/fraud_detection/run_refresh_and_check
+            base_parameters:
+              table_name: "irs_analytics.fraud_monitoring.fraud_predictions"
+          job_cluster_key: drift_cluster
+          timeout_seconds: 3600
+
+        # ── Task 2: Run SQL alert queries and notify ──────────────────────────
+        - task_key: send_alerts
+          description: "Query drift_metrics via SQL Alert, send notification if thresholds breached"
+          depends_on:
+            - task_key: refresh_and_check
+          sql_task:
+            query:
+              query_id: "${var.drift_alert_query_id}"   # Databricks SQL Alert query ID
+            warehouse_id: "${var.sql_warehouse_id}"
+          timeout_seconds: 600
+
+      job_clusters:
+        - job_cluster_key: drift_cluster
+          new_cluster:
+            spark_version: "17.3.x-scala2.12"
+            node_type_id: "m5.xlarge"
+            num_workers: 2
+            spark_conf:
+              "spark.databricks.delta.preview.enabled": "true"
+
+variables:
+  drift_alert_query_id:
+    description: "Databricks SQL query ID for the PSI breach alert"
+  sql_warehouse_id:
+    description: "SQL warehouse ID for running alert queries"

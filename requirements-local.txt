@@ -1,0 +1,14 @@
+# Local development and testing only.
+# These packages let you run the test suite on your laptop without Databricks.
+#
+# Install:  pip install -r requirements-local.txt
+#
+# DO NOT install these on the Databricks cluster — the cluster provides
+# pyspark, databricks-sdk, and delta automatically.
+
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11          # PSI, KS test, chi-squared (matches Databricks computations)
+scikit-learn>=1.3    # roc_auc_score, f1_score for concept drift simulation
+duckdb>=0.10         # local SQL engine used to simulate Databricks Delta tables
+pytest>=8.0

@@ -1,0 +1,17 @@
+# Packages to install on the Databricks cluster via %pip or cluster Libraries tab.
+# pyspark, delta, and most ML libs are already on the cluster — only add extras.
+#
+# Databricks Runtime: 17.3 ML (includes Spark 3.5, Python 3.12)
+#
+# NOTE: In DBR 17.x, databricks-sdk is pre-bundled with the cluster.
+# The %pip install below ensures the minimum required version if the bundled
+# SDK is older. It is safe to run on any DBR 17.x cluster.
+#
+# Install in the first notebook cell (already included in platform/01_setup_monitor.py
+# and teams/fraud_detection/run_refresh_and_check.py):
+#
+#   %pip install -r requirements-databricks.txt
+#   dbutils.library.restartPython()
+
+databricks-sdk>=0.68.0   # required for w.quality_monitors and w.data_quality APIs
+kaggle>=1.6              # optional: download dataset directly from Kaggle CLI
